@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Misi Otak — Petualangan Tes IQ Anak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --space-deep: #1B1642;
+    --space-mid: #2A2465;
+    --card-bg: #FFFFFF;
+    --coral: #FF6B6B;
+    --turquoise: #22C3B6;
+    --purple: #9B7EF0;
+    --sun: #FFC93C;
+    --mint-green: #4CD97B;
+    --ink: #2B2650;
+    --muted: #7A7599;
+    --star: #FFE97F;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Nunito', sans-serif;
+    background: radial-gradient(circle at 20% 10%, var(--space-mid), var(--space-deep) 60%);
+    min-height:100vh;
+    color:var(--ink);
+    position:relative;
+    overflow-x:hidden;
+  }
+  .stars{
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+  }
+  .stars span{
+    position:absolute; width:3px; height:3px; background:var(--star); border-radius:50%;
+    opacity:.7; animation:twinkle 3s infinite ease-in-out;
+  }
+  @keyframes twinkle{ 0%,100%{opacity:.2;} 50%{opacity:1;} }
+  @media (prefers-reduced-motion: reduce){
+    .stars span{animation:none;}
+  }
+
+  .wrap{
+    position:relative; z-index:1;
+    max-width:720px; margin:0 auto; padding:28px 18px 60px;
+  }
+
+  .top-badge{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    color:#fff; font-family:'Baloo 2', sans-serif; font-weight:700;
+    font-size:15px; letter-spacing:.5px; margin-bottom:14px; opacity:.9;
+  }
+
+  .card{
+    background:var(--card-bg);
+    border-radius:28px;
+    padding:32px 28px;
+    box-shadow: 0 20px 50px rgba(10,5,40,.45);
+  }
+
+  /* START SCREEN */
+  .start-emoji{ font-size:64px; text-align:center; margin-bottom:6px; }
+  h1{
+    font-family:'Baloo 2', sans-serif;
+    font-size:32px; text-align:center; margin:0 0 6px;
+    color:var(--ink);
+  }
+  .subtitle{ text-align:center; color:var(--muted); font-weight:700; margin-bottom:22px; font-size:15px;}
+  .info-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:22px 0;
+  }
+  .info-box{
+    background:#F5F3FF; border-radius:16px; padding:14px 8px; text-align:center;
+  }
+  .info-box .num{ font-family:'Baloo 2',sans-serif; font-size:22px; font-weight:800; color:var(--purple);}
+  .info-box .label{ font-size:12px; color:var(--muted); font-weight:700; margin-top:2px;}
+  .note{
+    background:#FFF7E0; border-left:4px solid var(--sun); border-radius:10px;
+    padding:12px 14px; font-size:13px; color:#6B5A15; margin:20px 0; line-height:1.5;
+  }
+  .btn{
+    display:block; width:100%; border:none; cursor:pointer;
+    font-family:'Baloo 2', sans-serif; font-weight:700; font-size:19px;
+    padding:16px; border-radius:18px; color:#fff;
+    background:linear-gradient(135deg, var(--coral), #FF8E6E);
+    box-shadow:0 10px 24px rgba(255,107,107,.4);
+    transition:transform .15s ease;
+  }
+  .btn:active{ transform:scale(.97); }
+  .btn.secondary{
+    background:linear-gradient(135deg, var(--purple), #B79CFF);
+    box-shadow:0 10px 24px rgba(155,126,240,.4);
+  }
+  .btn:disabled{
+    background:#D8D5EA; box-shadow:none; cursor:not-allowed; color:#A9A5C4;
+  }
+
+  /* QUIZ SCREEN */
+  .quiz-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .cat-pill{
+    font-family:'Baloo 2', sans-serif; font-weight:700; font-size:13px; color:#fff;
+    padding:6px 14px; border-radius:999px;
+  }
+  .q-count{ font-weight:800; color:var(--muted); font-size:14px;}
+  .progress-track{
+    background:#EDEBF7; border-radius:999px; height:10px; overflow:hidden; margin-bottom:26px;
+  }
+  .progress-fill{
+    height:100%; background:linear-gradient(90deg, var(--turquoise), var(--mint-green));
+    border-radius:999px; transition:width .3s ease;
+  }
+  .question-box{ min-height:70px; margin-bottom:22px; }
+  .q-icon{ font-size:34px; text-align:center; margin-bottom:8px;}
+  .q-text{
+    font-family:'Baloo 2', sans-serif; font-size:23px; font-weight:700;
+    text-align:center; line-height:1.35; color:var(--ink);
+  }
+  .options{ display:grid; gap:12px; margin-bottom:24px;}
+  .opt{
+    display:flex; align-items:center; gap:12px;
+    background:#F7F6FC; border:2.5px solid #F0EEFA; border-radius:16px;
+    padding:14px 16px; font-family:'Nunito',sans-serif; font-weight:700; font-size:17px;
+    cursor:pointer; text-align:left; color:var(--ink); transition:.15s ease;
+  }
+  .opt:hover{ border-color:var(--purple); background:#F1EDFF; }
+  .opt.selected{
+    border-color:var(--purple); background:#EDE6FF; box-shadow:0 4px 14px rgba(155,126,240,.25);
+  }
+  .opt .letter{
+    width:28px; height:28px; border-radius:50%; background:#fff; border:2px solid #DAD6EE;
+    display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800;
+    color:var(--muted); flex-shrink:0;
+  }
+  .opt.selected .letter{ background:var(--purple); border-color:var(--purple); color:#fff;}
+
+  .nav-row{ display:flex; gap:10px; }
+  .nav-row .btn{ flex:1; }
+
+  /* RESULT SCREEN */
+  .result-hero{ text-align:center; margin-bottom:6px;}
+  .result-emoji{ font-size:60px; }
+  .score-ring{
+    width:170px; height:170px; margin:10px auto 6px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    background:conic-gradient(var(--turquoise) calc(var(--pct) * 1%), #EDEBF7 0);
+  }
+  .score-ring-inner{
+    width:135px; height:135px; border-radius:50%; background:#fff;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+  }
+  .score-ring-inner .big{ font-family:'Baloo 2',sans-serif; font-size:34px; font-weight:800; color:var(--ink);}
+  .score-ring-inner .small{ font-size:12px; color:var(--muted); font-weight:700;}
+  .level-name{
+    text-align:center; font-family:'Baloo 2', sans-serif; font-weight:800; font-size:24px;
+    margin:14px 0 4px; color:var(--purple);
+  }
+  .level-msg{
+    text-align:center; color:var(--muted); font-weight:700; font-size:14.5px; line-height:1.5;
+    margin-bottom:24px; padding:0 6px;
+  }
+  .breakdown{ margin-bottom:24px; }
+  .breakdown h3{
+    font-family:'Baloo 2', sans-serif; font-size:16px; margin:0 0 14px; color:var(--ink);
+  }
+  .bar-row{ margin-bottom:14px; }
+  .bar-row .bar-label{
+    display:flex; justify-content:space-between; font-size:13.5px; font-weight:800; margin-bottom:5px;
+  }
+  .bar-track{ background:#EDEBF7; border-radius:999px; height:12px; overflow:hidden;}
+  .bar-fill{ height:100%; border-radius:999px; transition:width .6s ease; }
+
+  .disclaimer{
+    background:#F5F3FF; border-radius:14px; padding:14px; font-size:12.5px; color:var(--muted);
+    line-height:1.5; margin-bottom:20px;
+  }
+
+  .hidden{ display:none !important; }
+
+  @media (max-width:480px){
+    .card{ padding:24px 18px; border-radius:22px;}
+    h1{ font-size:26px;}
+    .q-text{ font-size:20px;}
+    .info-grid{ grid-template-columns:repeat(3,1fr); gap:8px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="wrap">
+  <div class="top-badge">🚀 MISI OTAK — PETUALANGAN TES IQ</div>
+
+  <!-- START SCREEN -->
+  <div class="card" id="startScreen">
+    <div class="start-emoji">🧠✨</div>
+    <h1>Siap Berpetualang?</h1>
+    <p class="subtitle">Tes ini akan menguji otakmu lewat 40 tantangan seru!</p>
+
+    <div class="info-grid">
+      <div class="info-box"><div class="num">40</div><div class="label">Soal</div></div>
+      <div class="info-box"><div class="num">6-11</div><div class="label">Tahun</div></div>
+      <div class="info-box"><div class="num">5</div><div class="label">Misi</div></div>
+    </div>
+
+    <div class="note">
+      👨‍👩‍👧 <strong>Untuk Orang Tua:</strong> Ini adalah tes penalaran ringan untuk hiburan &amp; latihan berpikir anak, <strong>bukan</strong> alat diagnosis IQ resmi. Untuk hasil klinis, konsultasikan dengan psikolog anak.
+    </div>
+
+    <button class="btn" id="startBtn">Mulai Petualangan 🚀</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="card hidden" id="quizScreen">
+    <div class="quiz-header">
+      <span class="cat-pill" id="catPill">Angka</span>
+      <span class="q-count" id="qCount">Soal 1 / 40</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:2.5%"></div></div>
+
+    <div class="question-box">
+      <div class="q-icon" id="qIcon">🔢</div>
+      <div class="q-text" id="qText">Pertanyaan</div>
+    </div>
+
+    <div class="options" id="optionsBox"></div>
+
+    <div class="nav-row">
+      <button class="btn" id="nextBtn" disabled>Lanjut ➜</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="card hidden" id="resultScreen">
+    <div class="result-hero">
+      <div class="result-emoji" id="resultEmoji">🏆</div>
+    </div>
+    <div class="score-ring" id="scoreRing" style="--pct:0">
+      <div class="score-ring-inner">
+        <div class="big" id="scoreBig">0/40</div>
+        <div class="small">JAWABAN BENAR</div>
+      </div>
+    </div>
+    <div class="level-name" id="levelName">Kategori</div>
+    <p class="level-msg" id="levelMsg">Pesan semangat.</p>
+
+    <div class="breakdown">
+      <h3>📊 Rincian Kekuatan Otakmu</h3>
+      <div id="breakdownBox"></div>
+    </div>
+
+    <div class="disclaimer">
+      ℹ️ Hasil ini hanya perkiraan santai untuk melihat gaya berpikir anak (angka, visual, kata, logika, matematika) dan <strong>bukan</strong> pengukuran IQ ilmiah/klinis. Kemampuan anak terus berkembang — hasil bisa berubah kapan saja seiring latihan.
+    </div>
+
+    <button class="btn secondary" id="retryBtn">Coba Lagi 🔄</button>
+  </div>
+</div>
+
+<script>
+// ---------- Bintang dekorasi ----------
+const starsEl = document.getElementById('stars');
+for(let i=0;i<45;i++){
+  const s = document.createElement('span');
+  s.style.left = Math.random()*100+'%';
+  s.style.top = Math.random()*100+'%';
+  s.style.animationDelay = (Math.random()*3)+'s';
+  starsEl.appendChild(s);
+}
+
+// ---------- Data kategori ----------
+const CATS = {
+  angka:      { label:"Angka",       icon:"🔢", color:"#FF6B6B" },
+  visual:     { label:"Visual",      icon:"👀", color:"#22C3B6" },
+  verbal:     { label:"Kata",        icon:"📝", color:"#9B7EF0" },
+  logika:     { label:"Logika",      icon:"🧩", color:"#FFC93C" },
+  matematika: { label:"Matematika",  icon:"➕", color:"#4CD97B" }
+};
+
+// ---------- 40 Soal ----------
+const questions = [
+  // ANGKA (8)
+  {cat:"angka", q:"2, 4, 6, 8, ___?", options:["9","10","11","12"], correct:1},
+  {cat:"angka", q:"5, 10, 15, 20, ___?", options:["22","24","25","30"], correct:2},
+  {cat:"angka", q:"1, 3, 5, 7, ___?", options:["8","9","10","11"], correct:1},
+  {cat:"angka", q:"10, 20, 30, ___, 50", options:["35","40","45","42"], correct:1},
+  {cat:"angka", q:"3, 6, 9, 12, ___?", options:["13","14","15","16"], correct:2},
+  {cat:"angka", q:"20, 18, 16, 14, ___?", options:["10","11","12","13"], correct:2},
+  {cat:"angka", q:"1, 4, 9, 16, ___?", options:["20","23","25","28"], correct:2},
+  {cat:"angka", q:"2, 4, 8, 16, ___?", options:["24","28","30","32"], correct:3},
+
+  // VISUAL (8)
+  {cat:"visual", q:"🔴🔵🔴🔵🔴 ___?", options:["🔴","🔵","🟢","🟡"], correct:1},
+  {cat:"visual", q:"⭐⭐🌙⭐⭐🌙 ___?", options:["⭐","🌙","☀️","🌟"], correct:0},
+  {cat:"visual", q:"Mana yang berbeda sendiri?", options:["🐶","🐱","🐭","🚗"], correct:3},
+  {cat:"visual", q:"🟦🟥🟦🟥🟦 ___?", options:["🟦","🟥","🟩","🟨"], correct:1},
+  {cat:"visual", q:"Mana yang berbeda sendiri?", options:["⚽","🏀","🎾","📚"], correct:3},
+  {cat:"visual", q:"🔺🔻🔺🔻🔺 ___?", options:["🔺","🔻","⬛","⬜"], correct:1},
+  {cat:"visual", q:"Mana yang berbeda sendiri?", options:["🍎","🍌","🍊","🐟"], correct:3},
+  {cat:"visual", q:"1️⃣2️⃣3️⃣1️⃣2️⃣ ___?", options:["1️⃣","2️⃣","3️⃣","4️⃣"], correct:2},
+
+  // VERBAL (8)
+  {cat:"verbal", q:"Lawan kata dari \"besar\" adalah?", options:["Kecil","Tinggi","Panjang","Berat"], correct:0},
+  {cat:"verbal", q:"Persamaan kata dari \"senang\" adalah?", options:["Sedih","Gembira","Marah","Takut"], correct:1},
+  {cat:"verbal", q:"Mana yang bukan termasuk buah?", options:["Apel","Jeruk","Mangga","Kursi"], correct:3},
+  {cat:"verbal", q:"Kucing mengeong, anjing menggonggong, sapi ___?", options:["Melenguh","Meraung","Berkokok","Mendesis"], correct:0},
+  {cat:"verbal", q:"Lawan kata dari \"cepat\" adalah?", options:["Lambat","Jauh","Tinggi","Keras"], correct:0},
+  {cat:"verbal", q:"Mana yang bukan termasuk kendaraan?", options:["Mobil","Motor","Sepeda","Pisang"], correct:3},
+  {cat:"verbal", q:"Ikan berenang di air, burung terbang di ___?", options:["Air","Tanah","Udara","Api"], correct:2},
+  {cat:"verbal", q:"Persamaan kata dari \"pintar\" adalah?", options:["Malas","Cerdas","Lambat","Nakal"], correct:1},
+
+  // LOGIKA (8)
+  {cat:"logika", q:"Jika hari ini Senin, maka besok adalah?", options:["Minggu","Selasa","Rabu","Kamis"], correct:1},
+  {cat:"logika", q:"Ani lebih tinggi dari Budi. Budi lebih tinggi dari Cici. Siapa yang paling pendek?", options:["Ani","Budi","Cici","Sama tinggi"], correct:2},
+  {cat:"logika", q:"Semua kucing adalah hewan. Si Belang adalah kucing. Jadi Si Belang adalah?", options:["Hewan","Tumbuhan","Benda","Manusia"], correct:0},
+  {cat:"logika", q:"Bulan setelah Januari adalah?", options:["Maret","Februari","Desember","April"], correct:1},
+  {cat:"logika", q:"Urutan yang benar setiap pagi adalah?", options:["Sarapan dulu, baru bangun tidur","Bangun tidur dulu, baru sarapan","Keduanya bersamaan","Tidak ada urutan"], correct:1},
+  {cat:"logika", q:"Andi punya lebih banyak permen dari Tono. Tono punya lebih banyak dari Rian. Siapa yang paling banyak permen?", options:["Andi","Tono","Rian","Sama banyak"], correct:0},
+  {cat:"logika", q:"Hewan apa yang hidup di air dan bernapas dengan insang?", options:["Kucing","Ikan","Burung","Kelinci"], correct:1},
+  {cat:"logika", q:"Lampu merah artinya berhenti, lampu hijau artinya jalan. Lampu kuning artinya?", options:["Berhenti","Jalan terus","Bersiap-siap","Balik arah"], correct:2},
+
+  // MATEMATIKA (8)
+  {cat:"matematika", q:"7 + 5 = ?", options:["11","12","13","14"], correct:1},
+  {cat:"matematika", q:"12 - 4 = ?", options:["6","7","8","9"], correct:2},
+  {cat:"matematika", q:"3 × 4 = ?", options:["10","11","12","13"], correct:2},
+  {cat:"matematika", q:"20 ÷ 5 = ?", options:["3","4","5","6"], correct:1},
+  {cat:"matematika", q:"Ani punya 5 apel, diberi 3 apel lagi. Berapa apel Ani sekarang?", options:["6","7","8","9"], correct:2},
+  {cat:"matematika", q:"Budi punya 10 kelereng, diberikan 4 ke temannya. Sisa kelereng Budi?", options:["5","6","7","8"], correct:1},
+  {cat:"matematika", q:"Ada 4 kotak, masing-masing berisi 5 pensil. Total semua pensil?", options:["15","18","20","24"], correct:2},
+  {cat:"matematika", q:"Angka mana yang paling besar?", options:["45","54","44","40"], correct:1}
+];
+
+// ---------- State ----------
+let current = 0;
+let selectedOption = null;
+let userAnswers = new Array(questions.length).fill(null);
+const catKeys = Object.keys(CATS);
+
+// ---------- Elemen ----------
+const startScreen = document.getElementById('startScreen');
+const quizScreen = document.getElementById('quizScreen');
+const resultScreen = document.getElementById('resultScreen');
+const startBtn = document.getElementById('startBtn');
+const nextBtn = document.getElementById('nextBtn');
+const retryBtn = document.getElementById('retryBtn');
+const catPill = document.getElementById('catPill');
+const qCount = document.getElementById('qCount');
+const progressFill = document.getElementById('progressFill');
+const qIcon = document.getElementById('qIcon');
+const qText = document.getElementById('qText');
+const optionsBox = document.getElementById('optionsBox');
+
+startBtn.addEventListener('click', () => {
+  startScreen.classList.add('hidden');
+  quizScreen.classList.remove('hidden');
+  renderQuestion();
+});
+
+retryBtn.addEventListener('click', () => {
+  current = 0;
+  selectedOption = null;
+  userAnswers = new Array(questions.length).fill(null);
+  resultScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+});
+
+function renderQuestion(){
+  const item = questions[current];
+  const cat = CATS[item.cat];
+  catPill.textContent = cat.label;
+  catPill.style.background = cat.color;
+  qCount.textContent = `Soal ${current+1} / ${questions.length}`;
+  progressFill.style.width = ((current)/questions.length*100)+'%';
+  qIcon.textContent = cat.icon;
+  qText.textContent = item.q;
+
+  selectedOption = userAnswers[current];
+  optionsBox.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  item.options.forEach((opt, idx) => {
+    const div = document.createElement('button');
+    div.type = 'button';
+    div.className = 'opt' + (selectedOption === idx ? ' selected' : '');
+    div.innerHTML = `<span class="letter">${letters[idx]}</span><span>${opt}</span>`;
+    div.addEventListener('click', () => selectOption(idx));
+    optionsBox.appendChild(div);
+  });
+
+  nextBtn.disabled = selectedOption === null;
+  nextBtn.textContent = current === questions.length - 1 ? 'Lihat Hasil 🎉' : 'Lanjut ➜';
+}
+
+function selectOption(idx){
+  selectedOption = idx;
+  userAnswers[current] = idx;
+  nextBtn.disabled = false;
+  [...optionsBox.children].forEach((el,i)=>{
+    el.classList.toggle('selected', i === idx);
+  });
+}
+
+nextBtn.addEventListener('click', () => {
+  if(selectedOption === null) return;
+  if(current < questions.length - 1){
+    current++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+function showResults(){
+  quizScreen.classList.add('hidden');
+  resultScreen.classList.remove('hidden');
+
+  // Hitung skor total & per kategori
+  let totalCorrect = 0;
+  const catStats = {};
+  catKeys.forEach(k => catStats[k] = {correct:0, total:0});
+
+  questions.forEach((item, i) => {
+    catStats[item.cat].total++;
+    if(userAnswers[i] === item.correct){
+      totalCorrect++;
+      catStats[item.cat].correct++;
+    }
+  });
+
+  const pct = Math.round((totalCorrect/questions.length)*100);
+  document.getElementById('scoreBig').textContent = `${totalCorrect}/${questions.length}`;
+  document.getElementById('scoreRing').style.setProperty('--pct', pct);
+
+  // Tentukan kategori level (gaya santai & memotivasi, bukan label klinis)
+  let level, msg, emoji;
+  if(pct >= 90){
+    level = "⭐ Bintang Jenius Cilik";
+    msg = "Luar biasa! Kamu menjawab hampir semua tantangan dengan sangat baik. Otakmu benar-benar tajam!";
+    emoji = "🏆";
+  } else if(pct >= 75){
+    level = "🚀 Roket Super Cerdas";
+    msg = "Kerja bagus! Kemampuan berpikirmu sudah di atas rata-rata. Terus asah supaya makin hebat!";
+    emoji = "🚀";
+  } else if(pct >= 55){
+    level = "🧭 Penjelajah Andal";
+    msg = "Bagus sekali! Kamu punya kemampuan berpikir yang solid. Sedikit latihan lagi bisa membuatmu makin jago.";
+    emoji = "🧭";
+  } else if(pct >= 35){
+    level = "🌱 Kadet yang Sedang Bertumbuh";
+    msg = "Kamu sudah berusaha dengan baik! Semua kemampuan berpikir bisa dilatih — coba lagi dan lihat kemajuanmu.";
+    emoji = "🌱";
+  } else {
+    level = "🌟 Bintang yang Baru Mulai Bersinar";
+    msg = "Ini baru permulaan! Terus berlatih dengan senang hati, otakmu akan semakin kuat setiap hari.";
+    emoji = "🌟";
+  }
+  document.getElementById('levelName').textContent = level;
+  document.getElementById('levelMsg').textContent = msg;
+  document.getElementById('resultEmoji').textContent = emoji;
+
+  // Rincian per kategori
+  const breakdownBox = document.getElementById('breakdownBox');
+  breakdownBox.innerHTML = '';
+  catKeys.forEach(k => {
+    const s = catStats[k];
+    const catPct = Math.round((s.correct/s.total)*100);
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="bar-label">
+        <span>${CATS[k].icon} ${CATS[k].label}</span>
+        <span>${s.correct}/${s.total}</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${catPct}%; background:${CATS[k].color};"></div>
+      </div>
+    `;
+    breakdownBox.appendChild(row);
+  });
+}
+</script>
+
+</body>
+</html>
